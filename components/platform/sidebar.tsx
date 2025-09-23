@@ -1,0 +1,31 @@
+import {
+  LayoutDashboard,
+  Database,
+  Zap,
+  Rocket,
+  Activity,
+  TrendingUp,
+  Scale,
+  Bell,
+  Eye,
+  Search,
+  Shield,
+  Brain,
+  Sparkles,
+} from "your-icon-library"
+
+const navigationItems = [
+  { name: "Dashboard", href: "/platform", icon: LayoutDashboard },
+  { name: "Data & Preprocessing", href: "/platform/data", icon: Database },
+  { name: "Model Training", href: "/platform/training", icon: Zap },
+  { name: "Model Deployment", href: "/platform/deployment", icon: Rocket },
+  { name: "Model Monitoring", href: "/platform/monitoring", icon: Activity },
+  { name: "Data Drift", href: "/platform/drift", icon: TrendingUp },
+  { name: "Fairness", href: "/platform/fairness", icon: Scale },
+  { name: "Alerts", href: "/platform/alerts", icon: Bell },
+  { name: "Explainability", href: "/platform/explainability", icon: Eye },
+  { name: "Root Cause", href: "/platform/root-cause", icon: Search },
+  { name: "Trust Scoring", href: "/platform/trust", icon: Shield },
+  { name: "AI Testing Suite", href: "/platform/ai-testing", icon: Brain },
+  { name: "AutoML", href: "/platform/automl", icon: Sparkles },
+]
