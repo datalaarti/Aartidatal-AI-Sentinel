@@ -5,97 +5,142 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import { Brain, Eye, Download, Lightbulb } from "lucide-react"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts"
+import { Brain, Eye, Download, Lightbulb, Shield, TrendingUp, AlertTriangle } from "lucide-react"
+import { useState } from "react"
 
 const featureImportance = [
-  { feature: "credit_score", importance: 0.35, impact: "positive" },
-  { feature: "income", importance: 0.28, impact: "positive" },
-  { feature: "debt_ratio", importance: 0.22, impact: "negative" },
-  { feature: "employment_length", importance: 0.15, impact: "positive" },
+  { feature: "credit_score", importance: 0.35, impact: "positive", trend: "increasing" },
+  { feature: "income", importance: 0.28, impact: "positive", trend: "stable" },
+  { feature: "debt_ratio", importance: 0.22, impact: "negative", trend: "decreasing" },
+  { feature: "employment_length", importance: 0.15, impact: "positive", trend: "increasing" },
+  { feature: "age", importance: 0.10, impact: "positive", trend: "stable" },
+  { feature: "loan_amount", importance: 0.08, impact: "negative", trend: "decreasing" },
 ]
 
 const shapValues = [
-  { feature: "credit_score", shap: 0.12, baseline: 0.5 },
-  { feature: "income", shap: 0.08, baseline: 0.5 },
-  { feature: "debt_ratio", shap: -0.15, baseline: 0.5 },
-  { feature: "age", shap: 0.03, baseline: 0.5 },
+  { feature: "credit_score", shap: 0.12, baseline: 0.5, confidence: 0.95 },
+  { feature: "income", shap: 0.08, baseline: 0.5, confidence: 0.92 },
+  { feature: "debt_ratio", shap: -0.15, baseline: 0.5, confidence: 0.98 },
+  { feature: "age", shap: 0.03, baseline: 0.5, confidence: 0.87 },
+  { feature: "employment_length", shap: 0.05, baseline: 0.5, confidence: 0.90 },
+]
+
+const predictionHistory = [
+  { date: "2024-01-10", confidence: 0.76, actual: "approved", predicted: "approved" },
+  { date: "2024-01-11", confidence: 0.82, actual: "approved", predicted: "approved" },
+  { date: "2024-01-12", confidence: 0.45, actual: "rejected", predicted: "rejected" },
+  { date: "2024-01-13", confidence: 0.91, actual: "approved", predicted: "approved" },
+  { date: "2024-01-14", confidence: 0.67, actual: "approved", predicted: "approved" },
+  { date: "2024-01-15", confidence: 0.87, actual: "pending", predicted: "approved" },
 ]
 
 export default function ExplainabilityPage() {
+  const [selectedPrediction, setSelectedPrediction] = useState(0)
+  const [explanationType, setExplanationType] = useState("shap")
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">Explainability</h1>
-            <p className="text-slate-600 mt-1">Understand and interpret your model predictions</p>
+            <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
+              <Shield className="w-8 h-8 text-cyan-600" />
+              Model Explainability
+            </h1>
+            <p className="text-slate-600 mt-1">Understand and interpret your model predictions with AI-powered insights</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline">
               <Download className="w-4 h-4 mr-2" />
-              Export Explanations
+              Export Report
             </Button>
-            <Button>
-              <Eye className="w-4 h-4 mr-2" />
-              Generate Report
+            <Button className="bg-cyan-600 hover:bg-cyan-700">
+              <Brain className="w-4 h-4 mr-2" />
+              Generate Insights
             </Button>
           </div>
         </div>
 
-        {/* Explainability Overview */}
+        {/* Metrics Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card>
+          <Card className="bg-gradient-to-br from-cyan-50 to-blue-50 border-cyan-200">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-slate-600">Explainable Models</CardTitle>
+              <CardTitle className="text-sm font-medium text-cyan-700 flex items-center gap-2">
+                <Shield className="w-4 h-4" />
+                Model Trust Score
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-900">12</div>
-              <p className="text-xs text-slate-500 mt-1">Out of 15 total</p>
+              <div className="text-2xl font-bold text-cyan-600">94%</div>
+              <p className="text-xs text-cyan-600 mt-1">High interpretability</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-slate-600">Explanations Generated</CardTitle>
+              <CardTitle className="text-sm font-medium text-green-700 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Prediction Accuracy
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-900">1,247</div>
-              <p className="text-xs text-slate-500 mt-1">This week</p>
+              <div className="text-2xl font-bold text-green-600">92.3%</div>
+              <p className="text-xs text-green-600 mt-1">Based on 1,247 predictions</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-slate-600">Avg Confidence</CardTitle>
+              <CardTitle className="text-sm font-medium text-amber-700 flex items-center gap-2">
+                <Lightbulb className="w-4 h-4" />
+                Key Insights
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-cyan-600">87.3%</div>
-              <p className="text-xs text-slate-500 mt-1">In explanations</p>
+              <div className="text-2xl font-bold text-amber-600">8</div>
+              <p className="text-xs text-amber-600 mt-1">AI-generated patterns</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-purple-200">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-slate-600">Interpretation Time</CardTitle>
+              <CardTitle className="text-sm font-medium text-purple-700 flex items-center gap-2">
+                <Eye className="w-4 h-4" />
+                Active Monitoring
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-900">2.3s</div>
-              <p className="text-xs text-slate-500 mt-1">Avg generation time</p>
+              <div className="text-2xl font-bold text-purple-600">24/7</div>
+              <p className="text-xs text-purple-600 mt-1">Real-time explanations</p>
             </CardContent>
           </Card>
         </div>
 
         <Tabs defaultValue="global" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="global">Global Explanations</TabsTrigger>
-            <TabsTrigger value="local">Local Explanations</TabsTrigger>
-            <TabsTrigger value="counterfactual">Counterfactuals</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="global" className="flex items-center gap-2">
+              <Shield className="w-4 h-4" />
+              Global Analysis
+            </TabsTrigger>
+            <TabsTrigger value="local" className="flex items-center gap-2">
+              <Eye className="w-4 h-4" />
+              Local Explanations
+            </TabsTrigger>
+            <TabsTrigger value="monitoring" className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4" />
+              Model Monitoring
+            </TabsTrigger>
           </TabsList>
 
+          {/* Global Explanations Tab */}
           <TabsContent value="global" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Feature Importance</CardTitle>
-                  <CardDescription>Global feature importance across all predictions</CardDescription>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-cyan-600" />
+                    Feature Importance Analysis
+                  </CardTitle>
+                  <CardDescription>Global feature importance across all predictions with trend analysis</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
@@ -103,8 +148,14 @@ export default function ExplainabilityPage() {
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis type="number" domain={[0, 0.4]} />
                       <YAxis dataKey="feature" type="category" width={100} />
-                      <Tooltip />
-                      <Bar dataKey="importance" fill="#0891b2" />
+                      <Tooltip 
+                        formatter={(value) => [`${(Number(value) * 100).toFixed(1)}%`, 'Importance']}
+                      />
+                      <Bar 
+                        dataKey="importance" 
+                        fill={(entry) => entry.impact === "positive" ? "#10b981" : "#ef4444"}
+                        radius={[0, 4, 4, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -112,45 +163,68 @@ export default function ExplainabilityPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Model Interpretability Score</CardTitle>
-                  <CardDescription>Overall model transparency and explainability</CardDescription>
+                  <CardTitle className="flex items-center gap-2">
+                    <Brain className="w-5 h-5 text-purple-600" />
+                    Model Interpretability Dashboard
+                  </CardTitle>
+                  <CardDescription>Comprehensive model transparency assessment</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     <div className="text-center">
                       <div className="text-4xl font-bold text-cyan-600 mb-2">8.7/10</div>
-                      <p className="text-sm text-slate-600">Interpretability Score</p>
+                      <p className="text-sm text-slate-600">Overall Interpretability Score</p>
+                      <div className="w-full bg-slate-200 rounded-full h-2 mt-2">
+                        <div className="bg-cyan-600 h-2 rounded-full" style={{ width: '87%' }}></div>
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-slate-600">Feature Transparency</span>
-                        <Badge variant="secondary">High</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-slate-600">Decision Boundaries</span>
-                        <Badge variant="secondary">Clear</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-slate-600">Prediction Confidence</span>
-                        <Badge variant="secondary">High</Badge>
-                      </div>
+                    
+                    <div className="space-y-4">
+                      {[
+                        { metric: "Feature Transparency", score: 9.2, status: "Excellent" },
+                        { metric: "Decision Boundaries", score: 8.5, status: "Good" },
+                        { metric: "Prediction Confidence", score: 8.9, status: "Excellent" },
+                        { metric: "Bias Detection", score: 7.8, status: "Good" },
+                      ].map((item, index) => (
+                        <div key={index} className="flex items-center justify-between">
+                          <span className="text-sm text-slate-600">{item.metric}</span>
+                          <div className="flex items-center gap-3">
+                            <div className="w-16 bg-slate-200 rounded-full h-2">
+                              <div 
+                                className="bg-cyan-600 h-2 rounded-full" 
+                                style={{ width: `${item.score * 10}%` }}
+                              ></div>
+                            </div>
+                            <Badge variant={item.status === "Excellent" ? "default" : "secondary"}>
+                              {item.score}/10
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
+            {/* Enhanced Model Behavior Analysis */}
             <Card>
               <CardHeader>
-                <CardTitle>Model Behavior Analysis</CardTitle>
-                <CardDescription>Understanding how your model makes decisions</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                  <Lightbulb className="w-5 h-5 text-amber-600" />
+                  AI-Powered Model Insights
+                </CardTitle>
+                <CardDescription>Advanced insights into model decision patterns and behavior</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="space-y-4">
-                    <h4 className="font-medium text-slate-900">Key Decision Factors</h4>
+                    <h4 className="font-medium text-slate-900 flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-green-600" />
+                      Key Decision Drivers
+                    </h4>
                     <div className="space-y-3">
-                      {featureImportance.map((feature, index) => (
+                      {featureImportance.slice(0, 4).map((feature, index) => (
                         <div key={index} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                           <div className="flex items-center gap-3">
                             <div
@@ -159,30 +233,64 @@ export default function ExplainabilityPage() {
                               }`}
                             />
                             <span className="text-sm font-medium">{feature.feature}</span>
+                            <Badge variant="outline" className="text-xs">
+                              {feature.trend}
+                            </Badge>
                           </div>
-                          <span className="text-sm text-slate-600">{(feature.importance * 100).toFixed(1)}%</span>
+                          <span className="text-sm font-bold text-slate-700">
+                            {(feature.importance * 100).toFixed(1)}%
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
+                  
                   <div className="space-y-4">
-                    <h4 className="font-medium text-slate-900">Model Insights</h4>
+                    <h4 className="font-medium text-slate-900 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-amber-600" />
+                      Risk Indicators
+                    </h4>
                     <div className="space-y-3">
-                      <div className="p-3 bg-blue-50 rounded-lg">
+                      <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
                         <div className="flex items-center gap-2 mb-1">
-                          <Lightbulb className="w-4 h-4 text-blue-600" />
-                          <span className="text-sm font-medium text-blue-900">Key Insight</span>
+                          <AlertTriangle className="w-4 h-4 text-amber-600" />
+                          <span className="text-sm font-medium text-amber-900">High Risk Pattern</span>
                         </div>
-                        <p className="text-sm text-blue-800">
-                          Credit score has the highest impact on loan approval decisions
+                        <p className="text-sm text-amber-800">
+                          Debt ratio above 40% significantly increases rejection probability by 85%
                         </p>
                       </div>
-                      <div className="p-3 bg-amber-50 rounded-lg">
+                      <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
                         <div className="flex items-center gap-2 mb-1">
-                          <Lightbulb className="w-4 h-4 text-amber-600" />
-                          <span className="text-sm font-medium text-amber-900">Pattern</span>
+                          <Lightbulb className="w-4 h-4 text-blue-600" />
+                          <span className="text-sm font-medium text-blue-900">Opportunity</span>
                         </div>
-                        <p className="text-sm text-amber-800">High debt ratio consistently leads to rejection</p>
+                        <p className="text-sm text-blue-800">
+                          Credit score improvements have exponential impact on approval rates
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <h4 className="font-medium text-slate-900 flex items-center gap-2">
+                      <Shield className="w-4 h-4 text-purple-600" />
+                      Model Confidence
+                    </h4>
+                    <div className="space-y-3">
+                      <div className="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg border border-green-200">
+                        <div className="text-2xl font-bold text-green-600">92.3%</div>
+                        <p className="text-sm text-green-700">Average Prediction Confidence</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="text-center p-2 bg-slate-50 rounded">
+                          <div className="text-sm font-bold text-slate-700">98%</div>
+                          <p className="text-xs text-slate-600">High Confidence</p>
+                        </div>
+                        <div className="text-center p-2 bg-slate-50 rounded">
+                          <div className="text-sm font-bold text-slate-700">2%</div>
+                          <p className="text-xs text-slate-600">Needs Review</p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -191,107 +299,159 @@ export default function ExplainabilityPage() {
             </Card>
           </TabsContent>
 
+          {/* Local Explanations Tab */}
           <TabsContent value="local" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Individual Prediction Explanation</CardTitle>
-                <CardDescription>SHAP values for a specific prediction</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                  <Eye className="w-5 h-5 text-blue-600" />
+                  Individual Prediction Analysis
+                </CardTitle>
+                <CardDescription>Detailed SHAP values and explanation for specific predictions</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  <div className="p-4 bg-slate-50 rounded-lg">
-                    <div className="flex items-center justify-between mb-4">
-                      <h4 className="font-medium text-slate-900">Prediction: Loan Approved</h4>
-                      <Badge variant="secondary">Confidence: 87.3%</Badge>
-                    </div>
-                    <div className="text-sm text-slate-600">Customer ID: #12847 | Prediction Date: 2024-01-15</div>
+                  {/* Prediction Selection */}
+                  <div className="flex gap-4 overflow-x-auto pb-2">
+                    {predictionHistory.map((pred, index) => (
+                      <Button
+                        key={index}
+                        variant={selectedPrediction === index ? "default" : "outline"}
+                        onClick={() => setSelectedPrediction(index)}
+                        className="flex-shrink-0"
+                      >
+                        #{12840 + index}
+                      </Button>
+                    ))}
                   </div>
 
+                  {/* Current Prediction Info */}
+                  <div className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg border border-blue-200">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-medium text-blue-900">
+                        Prediction: {predictionHistory[selectedPrediction].predicted === "approved" ? "Loan Approved" : "Loan Rejected"}
+                      </h4>
+                      <Badge variant="secondary" className="bg-blue-100 text-blue-700">
+                        Confidence: {(predictionHistory[selectedPrediction].confidence * 100).toFixed(1)}%
+                      </Badge>
+                    </div>
+                    <div className="text-sm text-blue-800 grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div>Customer ID: #{12840 + selectedPrediction}</div>
+                      <div>Date: {predictionHistory[selectedPrediction].date}</div>
+                      <div>Status: {predictionHistory[selectedPrediction].actual}</div>
+                      <div>Risk Level: Medium</div>
+                    </div>
+                  </div>
+
+                  {/* SHAP Values Chart */}
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={shapValues} layout="horizontal">
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis type="number" domain={[-0.2, 0.15]} />
                       <YAxis dataKey="feature" type="category" width={100} />
-                      <Tooltip />
-                      <Bar dataKey="shap" fill={(entry) => (entry.shap > 0 ? "#10b981" : "#ef4444")} />
+                      <Tooltip 
+                        formatter={(value) => [Number(value).toFixed(3), 'SHAP Value']}
+                      />
+                      <Bar 
+                        dataKey="shap" 
+                        fill={(entry) => (entry.shap > 0 ? "#10b981" : "#ef4444")}
+                        radius={[0, 4, 4, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <h5 className="font-medium text-slate-900 mb-3">Positive Contributions</h5>
-                      <div className="space-y-2">
+                  {/* Contribution Analysis */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-green-600 text-sm">Positive Contributions</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
                         {shapValues
                           .filter((f) => f.shap > 0)
                           .map((feature, index) => (
-                            <div key={index} className="flex items-center justify-between p-2 bg-green-50 rounded">
-                              <span className="text-sm text-green-800">{feature.feature}</span>
-                              <span className="text-sm font-medium text-green-600">+{feature.shap.toFixed(3)}</span>
+                            <div key={index} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                              <div>
+                                <span className="text-sm font-medium text-green-800">{feature.feature}</span>
+                                <div className="text-xs text-green-600">Confidence: {(feature.confidence * 100).toFixed(1)}%</div>
+                              </div>
+                              <span className="text-sm font-bold text-green-600">+{feature.shap.toFixed(3)}</span>
                             </div>
                           ))}
-                      </div>
-                    </div>
-                    <div>
-                      <h5 className="font-medium text-slate-900 mb-3">Negative Contributions</h5>
-                      <div className="space-y-2">
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-red-600 text-sm">Negative Contributions</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
                         {shapValues
                           .filter((f) => f.shap < 0)
                           .map((feature, index) => (
-                            <div key={index} className="flex items-center justify-between p-2 bg-red-50 rounded">
-                              <span className="text-sm text-red-800">{feature.feature}</span>
-                              <span className="text-sm font-medium text-red-600">{feature.shap.toFixed(3)}</span>
+                            <div key={index} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                              <div>
+                                <span className="text-sm font-medium text-red-800">{feature.feature}</span>
+                                <div className="text-xs text-red-600">Confidence: {(feature.confidence * 100).toFixed(1)}%</div>
+                              </div>
+                              <span className="text-sm font-bold text-red-600">{feature.shap.toFixed(3)}</span>
                             </div>
                           ))}
-                      </div>
-                    </div>
+                      </CardContent>
+                    </Card>
                   </div>
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="counterfactual" className="space-y-4">
+          {/* Model Monitoring Tab */}
+          <TabsContent value="monitoring" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Counterfactual Explanations</CardTitle>
-                <CardDescription>What would need to change for a different prediction?</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-purple-600" />
+                  Model Performance Monitoring
+                </CardTitle>
+                <CardDescription>Real-time tracking of model performance and explanation quality</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  <div className="p-4 bg-slate-50 rounded-lg">
-                    <h4 className="font-medium text-slate-900 mb-2">Current Prediction: Loan Rejected</h4>
-                    <p className="text-sm text-slate-600">To get approved, the following changes would be needed:</p>
-                  </div>
-
-                  <div className="space-y-4">
-                    {[
-                      { feature: "Credit Score", current: "620", needed: "680", change: "+60 points" },
-                      { feature: "Annual Income", current: "$45,000", needed: "$55,000", change: "+$10,000" },
-                      { feature: "Debt-to-Income Ratio", current: "45%", needed: "35%", change: "-10%" },
-                    ].map((item, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div>
-                          <h5 className="font-medium text-slate-900">{item.feature}</h5>
-                          <div className="flex items-center gap-4 text-sm text-slate-600 mt-1">
-                            <span>Current: {item.current}</span>
-                            <span>→</span>
-                            <span>Needed: {item.needed}</span>
-                          </div>
-                        </div>
-                        <Badge variant="outline">{item.change}</Badge>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="p-4 bg-blue-50 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Brain className="w-5 h-5 text-blue-600" />
-                      <h5 className="font-medium text-blue-900">Recommendation</h5>
-                    </div>
-                    <p className="text-sm text-blue-800">
-                      The most impactful change would be improving the credit score by 60 points, which alone would
-                      increase approval probability by 73%.
-                    </p>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={predictionHistory}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis domain={[0, 1]} />
+                      <Tooltip formatter={(value) => [`${(Number(value) * 100).toFixed(1)}%`, 'Confidence']} />
+                      <Line 
+                        type="monotone" 
+                        dataKey="confidence" 
+                        stroke="#8b5cf6" 
+                        strokeWidth={2}
+                        dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 4 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Card className="bg-gradient-to-br from-green-50 to-emerald-50">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-green-600">94.2%</div>
+                        <p className="text-sm text-green-700">Avg Explanation Quality</p>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-br from-blue-50 to-cyan-50">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-blue-600">2.1s</div>
+                        <p className="text-sm text-blue-700">Avg Generation Time</p>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-br from-amber-50 to-orange-50">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-amber-600">12</div>
+                        <p className="text-sm text-amber-700">Active Alerts</p>
+                      </CardContent>
+                    </Card>
                   </div>
                 </div>
               </CardContent>

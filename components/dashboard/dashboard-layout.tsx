@@ -31,6 +31,7 @@ import {
   GitBranch,
   Activity,
   Users,
+  Folder,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -40,22 +41,21 @@ import { useRouter } from "next/navigation"
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: BarChart3 },
   { name: "Data & Preprocessing", href: "/dashboard/data", icon: Database },
-  { name: "AutoML Pipeline", href: "/dashboard/automl", icon: Zap },
-  { name: "Model Training", href: "/dashboard/training", icon: Brain },
-  { name: "Model Deployment", href: "/dashboard/deployment", icon: Target },
   { name: "Model Monitoring", href: "/dashboard/monitoring", icon: Activity },
   { name: "Data Drift", href: "/dashboard/drift", icon: TrendingUp },
   { name: "Fairness", href: "/dashboard/fairness", icon: Shield },
   { name: "Explainability", href: "/dashboard/explainability", icon: GitBranch },
   { name: "Root Cause", href: "/dashboard/root-cause", icon: AlertTriangle },
   { name: "Trust Scoring", href: "/dashboard/trust", icon: Users },
+  { name: "Files", href: "/dashboard/files", icon: Folder },
+
 ]
 
 interface DashboardLayoutProps {
   children: React.ReactNode
 }
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState("")

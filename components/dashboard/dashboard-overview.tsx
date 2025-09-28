@@ -41,7 +41,7 @@ const modelDistribution = [
   { name: "Archived", value: 5, color: "#6b7280" },
 ]
 
-export function DashboardOverview() {
+export default function DashboardOverview() {
   return (
     <div className="space-y-6">
       {/* Header */}

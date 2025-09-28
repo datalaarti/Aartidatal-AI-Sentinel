@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
-import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
+import DashboardOverview from "@/components/dashboard/dashboard-overview" // ← Fixed import
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -11,9 +10,5 @@ export default async function DashboardPage() {
     redirect("/auth/login")
   }
 
-  return (
-    <DashboardLayout>
-      <DashboardOverview />
-    </DashboardLayout>
-  )
+  return <DashboardOverview />  // ← Just return the content
 }

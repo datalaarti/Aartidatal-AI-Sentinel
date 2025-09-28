@@ -1,11 +1,8 @@
-from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-import json
-
-db = SQLAlchemy()
+from extensions import db   # ✅ use shared db
 
 class User(db.Model):
-    __tablename__ = 'users'
+    _tablename_ = 'users'
     
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -14,8 +11,9 @@ class User(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
 
+
 class Model(db.Model):
-    __tablename__ = 'models'
+    _tablename_ = 'models'
     
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -23,12 +21,13 @@ class Model(db.Model):
     version = db.Column(db.String(20), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     model_path = db.Column(db.String(255))
-    metadata = db.Column(db.Text)
+    model_metadata = db.Column("metadata", db.Text)  # fixed reserved name
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
 
+
 class Dataset(db.Model):
-    __tablename__ = 'datasets'
+    _tablename_ = 'datasets'
     
     id = db.Column(db.Integer, primary_key=True)
     filename = db.Column(db.String(255), nullable=False)
@@ -40,8 +39,9 @@ class Dataset(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class ModelMonitoring(db.Model):
-    __tablename__ = 'model_monitoring'
+    _tablename_ = 'model_monitoring'
     
     id = db.Column(db.Integer, primary_key=True)
     model_id = db.Column(db.Integer, db.ForeignKey('models.id'), nullable=False)
@@ -55,8 +55,9 @@ class ModelMonitoring(db.Model):
     drift_score = db.Column(db.Float)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class DataDrift(db.Model):
-    __tablename__ = 'data_drift'
+    _tablename_ = 'data_drift'
     
     id = db.Column(db.Integer, primary_key=True)
     model_id = db.Column(db.Integer, db.ForeignKey('models.id'), nullable=False)
@@ -67,8 +68,9 @@ class DataDrift(db.Model):
     threshold = db.Column(db.Float)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class ModelExplanation(db.Model):
-    __tablename__ = 'model_explanations'
+    _tablename_ = 'model_explanations'
     
     id = db.Column(db.Integer, primary_key=True)
     model_id = db.Column(db.Integer, db.ForeignKey('models.id'), nullable=False)
@@ -78,8 +80,9 @@ class ModelExplanation(db.Model):
     global_explanation = db.Column(db.Boolean, default=False)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class TrustScore(db.Model):
-    __tablename__ = 'trust_scores'
+    _tablename_ = 'trust_scores'
     
     id = db.Column(db.Integer, primary_key=True)
     model_id = db.Column(db.Integer, db.ForeignKey('models.id'), nullable=False)
@@ -92,16 +95,17 @@ class TrustScore(db.Model):
     components = db.Column(db.Text)  # JSON string with detailed breakdown
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class AutoMLPipeline(db.Model):
-    __tablename__ = 'automl_pipelines'
+    _tablename_ = 'automl_pipelines'
     
     id = db.Column(db.Integer, primary_key=True)
     pipeline_id = db.Column(db.String(100), unique=True, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     dataset_path = db.Column(db.String(500), nullable=False)
     target_column = db.Column(db.String(100), nullable=False)
-    problem_type = db.Column(db.String(50), nullable=False)  # 'classification', 'regression', 'clustering'
-    status = db.Column(db.String(50), default='pending')  # 'pending', 'running', 'completed', 'failed'
+    problem_type = db.Column(db.String(50), nullable=False)  # classification, regression, clustering
+    status = db.Column(db.String(50), default='pending')
     progress = db.Column(db.Integer, default=0)
     current_step = db.Column(db.String(100))
     best_model = db.Column(db.String(100))
@@ -112,8 +116,9 @@ class AutoMLPipeline(db.Model):
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     completed_at = db.Column(db.DateTime)
 
+
 class FairnessAnalysis(db.Model):
-    __tablename__ = 'fairness_analysis'
+    _tablename_ = 'fairness_analysis'
     
     id = db.Column(db.Integer, primary_key=True)
     model_id = db.Column(db.Integer, db.ForeignKey('models.id'), nullable=False)
@@ -126,13 +131,14 @@ class FairnessAnalysis(db.Model):
     bias_detected = db.Column(db.Boolean, default=False)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class Alert(db.Model):
-    __tablename__ = 'alerts'
+    _tablename_ = 'alerts'
     
     id = db.Column(db.Integer, primary_key=True)
     model_id = db.Column(db.Integer, db.ForeignKey('models.id'), nullable=False)
-    alert_type = db.Column(db.String(50), nullable=False)  # 'drift', 'performance', 'fairness', 'anomaly'
-    severity = db.Column(db.String(20), nullable=False)  # 'low', 'medium', 'high', 'critical'
+    alert_type = db.Column(db.String(50), nullable=False)  # drift, performance, fairness, anomaly
+    severity = db.Column(db.String(20), nullable=False)  # low, medium, high, critical
     message = db.Column(db.Text, nullable=False)
     details = db.Column(db.Text)  # JSON string
     is_resolved = db.Column(db.Boolean, default=False)

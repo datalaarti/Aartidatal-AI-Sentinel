@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
-import { DataPreprocessingDashboard } from "@/components/dashboard/data-preprocessing-dashboard"
+import DataPreprocessingDashboard from "@/components/dashboard/data-preprocessing-dashboard"
 
 export default async function DataPage() {
   const supabase = await createClient()
@@ -11,9 +10,5 @@ export default async function DataPage() {
     redirect("/auth/login")
   }
 
-  return (
-    <DashboardLayout>
-      <DataPreprocessingDashboard />
-    </DashboardLayout>
-  )
+  return <DataPreprocessingDashboard />  // ← No layout wrapper!
 }
